@@ -1244,9 +1244,11 @@ bool MemPoolAccept::PolicyScriptChecks(const ATMPArgs& args, Workspace& ws)
     const CTransaction& tx = *ws.m_ptx;
     TxValidationState& state = ws.m_state;
 
-    const script_verify_flags scriptVerifyFlags = STANDARD_SCRIPT_VERIFY_FLAGS | DepDiscourageFlags(m_active_chainstate.m_chain.Tip(), m_active_chainstate.m_chainman, {
-        INQ_POLICY_CHECKS
-    });
+    const script_verify_flags scriptVerifyFlags = m_pool.m_opts.require_standard
+        ? (STANDARD_SCRIPT_VERIFY_FLAGS | DepDiscourageFlags(m_active_chainstate.m_chain.Tip(), m_active_chainstate.m_chainman, {
+            INQ_POLICY_CHECKS
+        }))
+        : (MANDATORY_SCRIPT_VERIFY_FLAGS | INQ_STANDARD_VERIFY_FLAGS 0);
 
     // Check input scripts and signatures.
     // This is done last to help prevent CPU exhaustion denial-of-service attacks.
